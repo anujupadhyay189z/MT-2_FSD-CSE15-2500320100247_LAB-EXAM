@@ -2,6 +2,7 @@
 @userName = test-user
 @productId = REPLACE_WITH_PRODUCT_ID
 @cartItemId = REPLACE_WITH_CART_ITEM_ID
+@orderId = REPLACE_WITH_ORDER_ID
 
 ### Add product to cart (valid case)
 POST {{baseUrl}}/api/cart
@@ -46,3 +47,92 @@ Content-Type: application/json
 
 ### Delete cart item
 DELETE {{baseUrl}}/api/cart/{{cartItemId}}
+
+### Place an order (total calculated from product prices; stock reduced)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "userName": "{{userName}}",
+  "items": [
+    {
+      "productId": "{{productId}}",
+      "quantity": 1
+    }
+  ]
+}
+
+### Place an order with invalid product ID (expects 400)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "userName": "{{userName}}",
+  "items": [
+    {
+      "productId": "invalid-product-id",
+      "quantity": 1
+    }
+  ]
+}
+
+### Place an order with quantity greater than stock (expects 400)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "userName": "{{userName}}",
+  "items": [
+    {
+      "productId": "{{productId}}",
+      "quantity": 999999
+    }
+  ]
+}
+
+### Place an order with quantity below 1 (expects 400)
+POST {{baseUrl}}/api/orders
+Content-Type: application/json
+
+{
+  "userName": "{{userName}}",
+  "items": [
+    {
+      "productId": "{{productId}}",
+      "quantity": 0
+    }
+  ]
+}
+
+### Get all orders
+GET {{baseUrl}}/api/orders
+
+### Get an order by ID
+GET {{baseUrl}}/api/orders/{{orderId}}
+
+### Get a non-existent order (expects 404)
+GET {{baseUrl}}/api/orders/000000000000000000000000
+
+### Update order status to Shipped
+PUT {{baseUrl}}/api/orders/{{orderId}}/status
+Content-Type: application/json
+
+{
+  "status": "Shipped"
+}
+
+### Update order status to Delivered
+PUT {{baseUrl}}/api/orders/{{orderId}}/status
+Content-Type: application/json
+
+{
+  "status": "Delivered"
+}
+
+### Reject an unsupported status (expects 400)
+PUT {{baseUrl}}/api/orders/{{orderId}}/status
+Content-Type: application/json
+
+{
+  "status": "Cancelled"
+}
