@@ -1,0 +1,48 @@
+@baseUrl = http://localhost:3000
+@userName = test-user
+@productId = REPLACE_WITH_PRODUCT_ID
+@cartItemId = REPLACE_WITH_CART_ITEM_ID
+
+### Add product to cart (valid case)
+POST {{baseUrl}}/api/cart
+Content-Type: application/json
+
+{
+  "userName": "{{userName}}",
+  "productId": "{{productId}}",
+  "quantity": 1
+}
+
+### Add product with invalid productId (expects 500)
+POST {{baseUrl}}/api/cart
+Content-Type: application/json
+
+{
+  "userName": "{{userName}}",
+  "productId": "invalid-product-id",
+  "quantity": 1
+}
+
+### Add product with quantity greater than stock (expects 400)
+POST {{baseUrl}}/api/cart
+Content-Type: application/json
+
+{
+  "userName": "{{userName}}",
+  "productId": "{{productId}}",
+  "quantity": 999999
+}
+
+### Get a user's cart
+GET {{baseUrl}}/api/cart/{{userName}}
+
+### Update cart item quantity
+PUT {{baseUrl}}/api/cart/{{cartItemId}}
+Content-Type: application/json
+
+{
+  "quantity": 2
+}
+
+### Delete cart item
+DELETE {{baseUrl}}/api/cart/{{cartItemId}}
